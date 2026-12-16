@@ -1,0 +1,15 @@
+UTC start: 2026-11-27T03:35:35.011769+00:00
+Model: groq/openai/gpt-oss-20b
+Question: How many packs of Amoxicillin are in stock at each strength, 500mg and 250mg?
+Discovered ReAct actions: check_stock, search_items, list_expiring
+--- Step 1 ---
+Provider error: HTTP 400 generation_parse_failure.
+Provider details: code=unrecognized, type=invalid_request_error, param=unreported.
+Retrying once with the corrected text request.
+Action: check_stock
+Action Input: {"item":"Amoxicillin","strength":"500mg"}
+Observation: [MCP] {"status": "ok", "stock": {"item": "Amoxicillin", "strength": "500mg", "form": "capsules (pack of 21)", "quantity": 40, "unit_price_ghs": "35.00", "expiry_date": "2027-12-28"}}
+--- Step 2 ---
+Provider error: HTTP 400 generation_parse_failure.
+Provider details: code=unrecognized, type=invalid_request_error, param=unreported.
+Stopped: provider request failed.

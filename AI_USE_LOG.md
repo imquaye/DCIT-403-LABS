@@ -29,10 +29,18 @@ AI tools were used to support understanding, debugging, code review and testing.
 The original experimental evidence was preserved. AI assistance and the collaborative nature of the initial implementation have been disclosed in this log.
 
 
-## Lab 1 – AI-Use Log
+## Lab 3 – Percepts and Actions as Tools: Function Calling and MCP
 
 | Date | Lab | Tool | What I asked | What I used | What I changed or checked |
 |---|---|---|---|---|---|
-| 24–25 Nov 2026 | Lab 1 | OpenAI Codex | Code assistance, debugging and testing. | Python implementation and diagnostic support. | Functional and offline tests. |
-| 24–25 Nov 2026 | Lab 1 | Groq | LLM inference and temperature experiments. | Model responses and token usage. | Experimental outputs and results. |
-| 24–25 Nov 2026 | Lab 1 | ChatGPT | Technical review and verification. | Code review feedback. | Evidence and test results. |
+| 27 Nov 2026 | Lab 3 | OpenAI Codex / repository tools | Audit Lab 3 implementation and evidence, run offline tests, and inspect MCP and ReAct behavior. | Repository review, test output, evidence files and implementation diagnostics. | Reviewed the FastMCP server, native function-calling client, MCP client, tests and existing evidence. Verified the offline suite with 33 passing tests and preserved the original inventory and Lab 9 files. |
+| 27 Nov 2026 | Lab 3 | Groq (gpt-oss-20b) | Run live pharmacy MCP demonstrations and ReAct-via-MCP requests. | Genuine provider responses and actual MCP observations recorded in the phase-2 and ReAct evidence. | Personally captured the MCP Inspector test and live demonstration evidence; incomplete and rejected ReAct responses were preserved rather than fabricated. |
+| 2 Dec 2026 | Lab 3 | GitHub Copilot / MAI Code 2 Flash | Complete the Lab 3 submission audit, review the concept answers and AI-use disclosure, update Markdown deliverables, and prepare a PDF report. | Audit findings, a rewritten concept-check draft, a truthful AI-use entry and generated PDF layout. | Ran the 33-test unittest suite, verified evidence files and the screenshot, made one read-only live ReAct attempt, and updated the concept-check and AI-use logs for review. |
+
+### Lab 3 Individual Work and Review
+
+The Lab 3 implementation and experimental evidence were reviewed and checked against the repository's Lab 3 manual. The student configured the model environment, ran the live demonstrations and personally captured the MCP Inspector evidence. AI assistance was used for repository auditing, test execution, technical review, documentation updates and report preparation. The individual results and all incomplete live attempts remain subject to student review before submission.
+
+### Lab 3 AI-Use Declaration
+
+AI tools assisted with code review, test execution, evidence verification, technical writing and PDF preparation. No assistance percentage or code-ownership percentage is claimed. The live provider results and MCP observations are genuine; no screenshot or successful trace was fabricated. The current ReAct trace is incomplete because Groq rejected a provider request after a real `check_stock` MCP observation. This is disclosed as a remaining blocker rather than as a successful end-to-end demonstration.

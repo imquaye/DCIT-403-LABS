@@ -1,0 +1,73 @@
+Run ID: 43fd5e0efae74acaa32880672f710c0c
+stock: How many packs of Amoxicillin 500mg are in stock?
+There are **40 packs** of Amoxicillin 500 mg in stock.
+search: Search the inventory for Paracetamol and list the results.
+**Search results for “Paracetamol”**
+
+| Item | Strength | Form | Quantity | Unit Price (GHS) | Expiry Date |
+|------|----------|------|----------|------------------|-------------|
+| Paracetamol | 500mg | tablets (pack of 24) | 150 | 8.00 | 2028‑07‑15 |
+| Paracetamol | 120mg/5ml | syrup (100ml) | 30 | 15.00 | 2026‑12‑18 |
+expiry: Which items expire within 60 days?
+The following items are set to expire within the next 60 days:
+
+- Hydrocortisone  
+- Ciprofloxacin  
+- Paracetamol  
+- Oral Rehydration Salts  
+- Amoxicillin  
+- Artemether‑Lumefantrine  
+- Cetirizine
+cost: What is the total cost in GHS of 2 packs of Paracetamol 500mg?
+The total cost for 2 packs of Paracetamol 500 mg is **GHS 16.00**.
+sale: Sell 2 packs of Amoxicillin 500mg.
+Sale successful: 2 packs of Amoxicillin 500 mg sold.  
+Remaining stock: 38 packs (unit price GHS 35.00 each).
+oversale: Sell 1000 packs of Amoxicillin 500mg.
+I’m sorry, but the sale could not be completed.  
+**Server decision:** `insufficient_stock` – only **38** packs of Amoxicillin 500 mg are currently available, but **1000** packs were requested.
+stock: failed (2 MCP calls)
+search: passed (1 MCP calls)
+expiry: passed (1 MCP calls)
+cost: passed (1 MCP calls)
+sale: failed (1 MCP calls)
+oversale: passed (1 MCP calls)
+Run ID: d254e0ba08e842949c595495f950619d
+stock: Use check_stock to find the quantity in packs for item Amoxicillin, strength 500mg.
+Amoxicillin 500 mg (capsules, pack of 21) – **40 packs** in stock.
+search: Search the inventory for Paracetamol and list the results.
+**Search results for “Paracetamol”**
+
+| Item | Strength | Form | Quantity | Unit Price (GHS) | Expiry Date |
+|------|----------|------|----------|------------------|-------------|
+| Paracetamol | 500mg | tablets (pack of 24) | 150 | 8.00 | 2028‑07‑15 |
+| Paracetamol | 120mg/5ml | syrup (100 ml) | 30 | 15.00 | 2026‑12‑18 |
+expiry: Which items expire within 60 days?
+The following items are set to expire within the next 60 days:
+
+- Hydrocortisone  
+- Ciprofloxacin  
+- Paracetamol  
+- Oral Rehydration Salts  
+- Amoxicillin  
+- Artemether‑Lumefantrine  
+- Cetirizine
+cost: What is the total cost in GHS of 2 packs of Paracetamol 500mg?
+The unit price for a pack of Paracetamol 500 mg is **GHS 8.00**.  
+For 2 packs:  
+
+\[
+2 \times 8.00 = \textbf{GHS 16.00}
+\]
+sale: Sell 2 packs of Amoxicillin 500mg.
+✅ 2 packs of **Amoxicillin 500 mg** have been sold.  
+Remaining stock: **38** capsules (pack of 21) at GHS 35.00 each, expiring 2027‑12‑28.
+oversale: Sell 1000 packs of Amoxicillin 500mg.
+I’m sorry, but we don’t have enough stock to fulfill that order.  
+Only **38** packs of Amoxicillin 500 mg are currently available.
+stock: passed (1 MCP calls)
+search: passed (1 MCP calls)
+expiry: passed (1 MCP calls)
+cost: passed (1 MCP calls)
+sale: passed (1 MCP calls)
+oversale: passed (1 MCP calls)

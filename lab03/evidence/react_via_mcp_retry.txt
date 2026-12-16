@@ -1,0 +1,7 @@
+UTC start: 2026-11-27T03:18:35.973555+00:00
+Model: groq/openai/gpt-oss-20b
+Question: How many packs of Amoxicillin are in stock at each strength, 500mg and 250mg?
+Discovered ReAct actions: check_stock, search_items, list_expiring
+--- Step 1 ---
+Provider error: HTTP 400 invalid_request.
+Stopped: provider request failed.
