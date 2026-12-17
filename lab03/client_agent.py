@@ -333,7 +333,7 @@ async def run_demo(session, schemas, model, run_id, evidence):
 async def run_cli(args, model):
     run_id = uuid4().hex
     print(f"Run ID: {run_id}", flush=True)
-    context = TemporaryDirectory(prefix="lab03-demo-", dir="/tmp") if args.enable_demo_sales else nullcontext()
+    context = TemporaryDirectory(prefix="lab03-demo-") if args.enable_demo_sales else nullcontext()
     with context as directory:
         stock = Path(directory) / "stock.csv" if directory else None
         if stock:
@@ -351,7 +351,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("question", nargs="?")
     parser.add_argument("--demo", action="store_true", help="Run the six lab questions in sequence.")
-    parser.add_argument("--enable-demo-sales", action="store_true", help="Allow explicit sales on a fresh /tmp copy.")
+    parser.add_argument("--enable-demo-sales", action="store_true", help="Allow explicit sales on a temporary copy.")
     args = parser.parse_args()
     if args.demo == bool(args.question):
         parser.error("Supply one question or --demo.")

@@ -5,6 +5,7 @@ import asyncio
 import json
 import os
 import re
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -160,7 +161,11 @@ async def ask_final_answer(model, question, observation):
     response = await acompletion(
         model=model, messages=messages, temperature=0, timeout=30, num_retries=0,
     )
-    return (response.choices[0].message.content or "").strip()
+    answer = (response.choices[0].message.content or "").strip()
+    if REPLY_FIELD_RE.search(answer):
+        action, value = parse(answer)
+        return value if action == "finish" else ""
+    return answer
 
 
 def build_prompt(tools):
@@ -223,7 +228,6 @@ async def run_agent(session, model, question, log):
         {"role": "user", "content": question},
     ]
     seen = set()
-    observed_stock = False
     verified_observations = []
     requested_strengths = set(re.findall(r"\d+(?:\.\d+)?mg", question, re.I))
     requested_strengths = {strength.lower() for strength in requested_strengths}
@@ -278,26 +282,25 @@ async def run_agent(session, model, question, log):
             messages.append({"role": "assistant", "content": reply})
             log(f"Action: {action}\nAction Input: {action_input}")
             if action == "finish":
-                if observed_stock:
-                    log(f"Final answer: {action_input}")
-                    return action_input
                 source = "Adapter"
-                result = {"status": "missing_observation", "message": "Get an inventory result before finishing."}
+                result = {"status": "missing_observation", "message": "Look up all requested strengths before finishing."}
             else:
                 source, result = await observe(session, action, action_input, tools, seen)
                 if source == "MCP" and result["status"] == "ok":
-                    observed_stock = True
+                    # A new observation starts a new decision with its own retry.
+                    correction_used = False
                     verified_observations.append(result)
 
         payload = json.dumps(result, ensure_ascii=False)
         log(f"Observation: [{source}] {payload}")
         messages.append({"role": "user", "content": f"Observation: {payload}"})
 
-        if observed_stock:
+        if verified_observations:
             observed_strengths = {
                 value["stock"].get("strength", "").lower()
                 for value in verified_observations
                 if isinstance(value.get("stock"), dict)
+                and value["stock"].get("item", "").casefold() in question.casefold()
             }
             if not requested_strengths or requested_strengths.issubset(observed_strengths):
                 log("Verified MCP observation. Requesting one clean final answer from the model.")
@@ -314,6 +317,8 @@ async def run_agent(session, model, question, log):
                     return None
                 log(f"Final answer: {final_answer}")
                 return final_answer
+            missing = ", ".join(sorted(requested_strengths - observed_strengths))
+            messages[-1]["content"] += f"\nStill needed: {missing}. Use one check_stock action."
 
     log(f"Stopped: reached the {MAX_STEPS}-step limit without a grounded final answer.")
     return None
@@ -340,6 +345,9 @@ async def run_demo(model, question, trace):
 
 
 def main():
+    # Provider replies may contain Unicode spaces unavailable in Windows pipes.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("question", nargs="?", default=QUESTION)
     parser.add_argument("--trace", type=Path, default=TRACE, help="Path for a new trace file.")

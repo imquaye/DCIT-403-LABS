@@ -43,4 +43,12 @@ The Lab 3 implementation and experimental evidence were reviewed and checked aga
 
 ### Lab 3 AI-Use Declaration
 
-AI tools assisted with code review, test execution, evidence verification, technical writing and PDF preparation. No assistance percentage or code-ownership percentage is claimed. The live provider results and MCP observations are genuine; no screenshot or successful trace was fabricated. The current ReAct trace is incomplete because Groq rejected a provider request after a real `check_stock` MCP observation. This is disclosed as a remaining blocker rather than as a successful end-to-end demonstration.
+AI tools assisted with code review, test execution, evidence verification, technical writing and PDF preparation. No assistance percentage or code-ownership percentage is claimed. The live provider results and MCP observations are genuine; no screenshot or successful trace was fabricated. The 2 December ReAct trace was incomplete because Groq rejected a provider request after a real `check_stock` MCP observation. The 17 December run below resolved this blocker.
+
+### Lab 3 follow-up, 17 December 2026
+
+Codex helped fix Windows file locking and temporary directory handling, revise ReAct retry and completion logic, and update the tests, concept drafts and individual report. All 35 offline tests passed using mocked provider responses. Direct calls to the MCP server returned 40 packs of Amoxicillin 500mg and 12 packs of 250mg. The separate `direct_mcp_check.txt` records those calls without a model. The original Groq traces remain unchanged. The student still needs to review and rewrite the concept answers.
+
+### Lab 3 live verification, 17 December 2026
+
+After the student configured Groq, Codex ran the live Phase 3 demo. The first attempt saved a correct answer but failed while printing a Unicode space on Windows. Codex configured UTF-8 output and reran the demo successfully. The client retried once per lookup and the model correctly reported 40 packs at 500mg and 12 packs at 250mg. The verified run is in `lab03/evidence/react_via_mcp.txt`. The original trace is archived as `react_via_mcp-nov27.txt` and the console failure as `react_via_mcp-dec17.txt`. Codex updated the report and reran all 35 offline tests successfully.

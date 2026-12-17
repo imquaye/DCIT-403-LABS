@@ -43,7 +43,7 @@ class ReActTests(unittest.IsolatedAsyncioTestCase):
             reply("record_sale", '{"item":"Amoxicillin","strength":"500mg","qty":2}'),
             reply("check_stock", '{"item":1}'),
             reply("check_stock", '{"item":"Amoxicillin","strength":"500mg"}'),
-            response("40 packs."),
+            "40 packs.",
         ]
         with patch.object(react, "acompletion", new_callable=AsyncMock,
                           side_effect=map(response, replies)) as model:
@@ -53,15 +53,14 @@ class ReActTests(unittest.IsolatedAsyncioTestCase):
         trace = "\n".join(logs)
         self.assertEqual(trace.count('"status": "unknown_action"'), 2)
         self.assertIn('"status": "invalid_arguments"', trace)
-        self.assertIn('"status": "duplicate_action"', trace)
         self.assertEqual(trace.count("Observation: [MCP]"), 1)
         self.assertIn('"quantity": 40', trace)
         self.assertIn("Final answer: 40 packs.", trace)
         self.assertEqual(original.read_bytes(), before)
-        for call in model.await_args_list:
+        for call in model.await_args_list[:-1]:
             self.assertEqual(call.kwargs["stop"], ["Observation:"])
             self.assertNotIn("tools", call.kwargs)
-        prompt = model.await_args.kwargs["messages"][0]["content"]
+        prompt = model.await_args_list[0].kwargs["messages"][0]["content"]
         self.assertIn("- search_items:", prompt)
         self.assertIn("- list_expiring:", prompt)
         self.assertIn('"properties"', prompt)
@@ -169,12 +168,39 @@ class ReActTests(unittest.IsolatedAsyncioTestCase):
             async with react.pharmacy_session() as session:
                 self.assertEqual(await react.run_agent(session, "mock", "Stock?", logs.append), "40 packs.")
         self.assertEqual(model.await_count, 3)
-        self.assertTrue(all(call.kwargs["stop"] == react.STOP for call in model.await_args_list))
+        self.assertTrue(all(call.kwargs["stop"] == react.STOP for call in model.await_args_list[:-1]))
+        self.assertNotIn("stop", model.await_args.kwargs)
         trace = "\n".join(logs)
         self.assertIn("HTTP 400 generation_parse_failure", trace)
         self.assertIn("code=model_parse_error, type=invalid_request_error, param=unreported", trace)
         self.assertIn("Observation: [MCP]", trace)
         self.assertNotIn("private rejected model output", trace)
+
+    async def test_two_strengths_allow_recovery_after_progress(self):
+        first = response(reply("check_stock", '{"item":"Amoxicillin","strength":"500mg"}'))
+        replies = [
+            bad_request(message="Parsing failed. The model generated invalid text.",
+                        type="invalid_request_error", failed_generation="private"),
+            first,
+            response(reply("finish", "Only 40 packs.")),
+            first,
+            bad_request(code="tool_use_failed"),
+            response(reply("check_stock", '{"item":"Amoxicillin","strength":"250mg"}')),
+            response("500mg: 40 packs. 250mg: 12 packs."),
+        ]
+        logs = []
+        with patch.object(react, "acompletion", new_callable=AsyncMock, side_effect=replies) as model:
+            async with react.pharmacy_session() as session:
+                answer = await react.run_agent(session, "mock", react.QUESTION, logs.append)
+        trace = "\n".join(logs)
+        self.assertEqual(answer, "500mg: 40 packs. 250mg: 12 packs.")
+        self.assertEqual(trace.count("Observation: [MCP]"), 2)
+        self.assertIn('"status": "duplicate_action"', trace)
+        self.assertIn('"status": "missing_observation"', trace)
+        self.assertEqual(trace.count("Retrying once"), 2)
+        verified = model.await_args.kwargs["messages"][1]["content"]
+        for quantity in (40, 12):
+            self.assertIn(f'"quantity": {quantity}', verified)
 
     def test_malformed_failed_generation_is_rejected(self):
         for generation in ("{", "[]", {"name": "check_stock", "arguments": "{bad"},

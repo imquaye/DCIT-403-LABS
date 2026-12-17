@@ -61,7 +61,7 @@ Relative `LAB03_STOCK_CSV` paths resolve from `lab03/`. Use a private temporary
 directory and keep the override pointed at the same copy for the full session.
 The server rejects the original inventory and the Lab 9 orders file as sale
 targets. Sales require a unique item and strength and a positive integer
-quantity within available stock. On Linux, a sidecar lock serializes updates by
+quantity within available stock. On Linux and Windows, a sidecar lock serializes updates by
 server instances using the same path, and atomic replacement keeps the CSV
 readable throughout. Keep the lock file in place while the server is running.
 
@@ -100,8 +100,8 @@ python -B lab03/client_agent.py --demo --enable-demo-sales
 
 The demo checks stock, searches for Paracetamol, lists expiries within 60 days,
 totals the cost of two Paracetamol 500mg packs, sells two Amoxicillin 500mg
-packs, and tries to sell 1,000 packs. It uses one private disposable copy under
-`/tmp` for the full run and passes it to the server as `LAB03_STOCK_CSV`.
+packs, and tries to sell 1,000 packs. It uses one private disposable copy in
+the system temporary directory for the full run and passes it to the server as `LAB03_STOCK_CSV`.
 The client deletes its temporary copy when it exits. The read-only command
 uses the repository inventory.
 
@@ -139,12 +139,18 @@ question using the configured `LLM_MODEL` and Groq credential:
 
 ```sh
 LITELLM_LOCAL_MODEL_COST_MAP=True python -B -m unittest discover -s lab03 -v
-python -B lab03/react_via_mcp.py
+python -B lab03/react_via_mcp.py --trace lab03/evidence/react_via_mcp-new.txt
 ```
+
+In PowerShell, set `$env:LITELLM_LOCAL_MODEL_COST_MAP = "True"` before running
+`python -B -m unittest discover -s lab03 -v`. Keep credentials out of version control.
 
 The default question asks for both strengths of Amoxicillin. The runner uses
 the repository inventory in read-only mode and gives the model up to six
-steps. It saves each trace entry as it runs, including failures, in
+steps. After a successful MCP observation, the next decision can retry once
+if the provider rejects the text format. The adapter waits for both strengths
+before requesting a plain-language answer using the verified results.
+Each trace is created exclusively. Without `--trace`, the output path is
 `evidence/react_via_mcp.txt`. It exits with a nonzero status if it cannot
 complete the demonstration. To keep an existing trace intact, give a new path
 for an instructor or student rerun:

@@ -1,0 +1,6 @@
+Direct MCP verification | no model or provider involved
+2026-12-17T01:06:11.599419+00:00
+check_stock {"item": "Amoxicillin", "strength": "500mg"}
+MCP {"status": "ok", "stock": {"item": "Amoxicillin", "strength": "500mg", "form": "capsules (pack of 21)", "quantity": 40, "unit_price_ghs": "35.00", "expiry_date": "2027-12-17"}}
+check_stock {"item": "Amoxicillin", "strength": "250mg"}
+MCP {"status": "ok", "stock": {"item": "Amoxicillin", "strength": "250mg", "form": "capsules (pack of 21)", "quantity": 12, "unit_price_ghs": "22.50", "expiry_date": "2026-12-27"}}

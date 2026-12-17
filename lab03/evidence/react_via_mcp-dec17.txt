@@ -1,0 +1,24 @@
+UTC start: 2026-12-17T01:43:42.777573+00:00
+Model: groq/openai/gpt-oss-20b
+Question: How many packs of Amoxicillin are in stock at each strength, 500mg and 250mg?
+Discovered ReAct actions: check_stock, search_items, list_expiring
+--- Step 1 ---
+Provider error: HTTP 400 tool_use_failed.
+Retrying once with the corrected text request.
+Action: search_items
+Action Input: {"query":"Amoxicillin"}
+Observation: [MCP] {"status": "ok", "matches": [{"item": "Amoxicillin", "strength": "500mg", "form": "capsules (pack of 21)", "quantity": 40, "unit_price_ghs": "35.00", "expiry_date": "2027-12-17"}, {"item": "Amoxicillin", "strength": "250mg", "form": "capsules (pack of 21)", "quantity": 12, "unit_price_ghs": "22.50", "expiry_date": "2026-12-27"}]}
+--- Step 2 ---
+Action: check_stock
+Action Input: {"item":"Amoxicillin","strength":"500mg"}
+Observation: [MCP] {"status": "ok", "stock": {"item": "Amoxicillin", "strength": "500mg", "form": "capsules (pack of 21)", "quantity": 40, "unit_price_ghs": "35.00", "expiry_date": "2027-12-17"}}
+--- Step 3 ---
+Provider error: HTTP 400 generation_parse_failure.
+Provider details: code=unrecognized, type=invalid_request_error, param=unreported.
+Retrying once with the corrected text request.
+Action: check_stock
+Action Input: {"item":"Amoxicillin","strength":"250mg"}
+Observation: [MCP] {"status": "ok", "stock": {"item": "Amoxicillin", "strength": "250mg", "form": "capsules (pack of 21)", "quantity": 12, "unit_price_ghs": "22.50", "expiry_date": "2026-12-27"}}
+Verified MCP observation. Requesting one clean final answer from the model.
+Final answer: There are 40 packs of 500 mg Amoxicillin and 12 packs of 250 mg Amoxicillin in stock.
+Stopped: MCP session or trace failed (ExceptionGroup).

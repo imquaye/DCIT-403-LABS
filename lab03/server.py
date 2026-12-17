@@ -1,11 +1,15 @@
 """Expose the Lab 3 pharmacy inventory over MCP stdio."""
 
 import csv
-import fcntl
 import os
 import tempfile
 from datetime import date
 from pathlib import Path
+
+if os.name == "nt":
+    import msvcrt
+else:
+    import fcntl
 
 from mcp.server.fastmcp import FastMCP
 from pydantic import StrictInt
@@ -132,10 +136,14 @@ def record_sale(item: str, strength: str, qty: StrictInt) -> dict:
     if not path.is_file():
         return {"status": "missing_inventory", "message": "The disposable inventory CSV must already exist."}
 
-    # Lock a stable sidecar inode across the read, validation, and atomic replacement.
+    # Closing the sidecar releases the lock even when the inventory is replaced.
     lock_path = path.with_name(path.name + ".lock")
-    with lock_path.open("a", encoding="utf-8") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+    with lock_path.open("a+b") as lock:
+        if os.name == "nt":
+            lock.seek(0)
+            msvcrt.locking(lock.fileno(), msvcrt.LK_LOCK, 1)
+        else:
+            fcntl.flock(lock, fcntl.LOCK_EX)
         rows = _read_stock(path)
         matches = _matching(rows, item, strength)
         result = _match_result(matches)

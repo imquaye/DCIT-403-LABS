@@ -172,7 +172,7 @@ class StdioDemoTests(unittest.IsolatedAsyncioTestCase):
         before = original.read_bytes()
         related = agent.LAB.parent / "lab09" / "data" / "orders.csv"
         orders = related.read_bytes()
-        with tempfile.TemporaryDirectory(dir="/tmp") as directory:
+        with tempfile.TemporaryDirectory() as directory:
             stock = Path(directory) / "stock.csv"
             evidence = Path(directory) / "calls.jsonl"
             shutil.copyfile(original, stock)
